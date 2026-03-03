@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mi Primera App</title>
+<style>
+    /* 1. Estilo general del cuerpo (fondo y fuente) */
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f4f7f6;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 50px;
+    }
+
+    /* 2. El contenedor principal */
+    h1 { color: #333; }
+
+    /* 3. Estilo de la caja de texto */
+    input {
+        padding: 10px;
+        width: 250px;
+        border: 2px solid #ddd;
+        border-radius: 5px;
+        outline: none;
+    }
+
+    /* 4. Estilo del botón */
+    button {
+        padding: 10px 20px;
+        background-color: #28a745;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+    button:hover {
+        background-color: #218838;
+    }
+
+    /* 5. Estilo de la lista */
+    ul {
+        list-style: none; /* Quita los puntos negros */
+        padding: 0;
+        width: 300px;
+        margin-top: 20px;
+    }
+
+    li {
+        background: white;
+        margin-bottom: 5px;
+        padding: 10px;
+        border-radius: 5px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        display: flex;
+        justify-content: space-between;
+    }
+.btn-borrar {
+    background-color: #ff4d4d !important;
+    padding: 2px 8px !important;
+    font-size: 12px;
+    margin-left: 10px;
+}
+
+.btn-borrar:hover {
+    background-color: #cc0000 !important;
+}
+</style>
+</head>
+<script>
+    window.onload = function() {
+        let tareasGuardadas = JSON.parse(localStorage.getItem("misTareas")) || [];
+        tareasGuardadas.forEach(tarea => crearElementoEnLista(tarea));
+    };
+
+    function agregarTarea() {
+        let caja = document.getElementById("entradaTarea");
+        let texto = caja.value;
+
+        if (texto === "") return;
+
+        crearElementoEnLista(texto);
+
+        // Guardar en LocalStorage
+        let tareasGuardadas = JSON.parse(localStorage.getItem("misTareas")) || [];
+        tareasGuardadas.push(texto);
+        localStorage.setItem("misTareas", JSON.stringify(tareasGuardadas));
+
+        caja.value = "";
+    }
+
+    function crearElementoEnLista(texto) {
+        let lista = document.getElementById("lista");
+        let nuevaTarea = document.createElement("li");
+        
+        // 1. Añadimos el texto de la tarea
+        nuevaTarea.innerHTML = `
+            <span>${texto}</span>
+            <button class="btn-borrar" onclick="eliminarTarea(this)">X</button>
+        `;
+        
+        lista.appendChild(nuevaTarea);
+    }
+
+    function eliminarTarea(boton) {
+        // 1. Buscamos la tarea (el <li>) que contiene a ese botón
+        let tareaElemento = boton.parentElement;
+        let textoTarea = tareaElemento.querySelector('span').textContent;
+
+        // 2. La borramos de la pantalla
+        tareaElemento.remove();
+
+        // 3. La borramos del LocalStorage
+        let tareasGuardadas = JSON.parse(localStorage.getItem("misTareas")) || [];
+        // Filtramos la lista: "quédate con todas menos con la que acabo de borrar"
+        let nuevasTareas = tareasGuardadas.filter(t => t !== textoTarea);
+        localStorage.setItem("misTareas", JSON.stringify(nuevasTareas));
+    }
+</script>
+<body>
+
+    <h1>Mi Lista de Tareas</h1>
+    
+    <input type="text" id="entradaTarea" placeholder="¿Qué hay que hacer?">
+    
+    <button onclick="agregarTarea()">Añadir Tarea</button>
+
+    <ul id="lista">
+        <li>Aprender HTML (esto ya lo estás haciendo)</li>
+    </ul>
+
+</body>
+</html>
